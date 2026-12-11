@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#070d12">
+  <title>星愿圣诞树</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070d12'/%3E%3Cpath d='M32 8l5 15 16 .5-13 9.5 5 15.5-13-9.5-13 9.5 5-15.5-13-9.5 16-.5z' fill='%23e8c987'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="ambient ambient-three"></div>
+  <div id="scene" role="img" aria-label="可交互的三维粒子圣诞树:拖动旋转,滚轮缩放,点击礼物拆封"></div>
+  <div class="vignette"></div>
+
+  <header class="masthead interface">
+    <div class="brand"><span class="brand-star">✳</span><span>NOËL<small>A TREE MADE OF STARDUST</small></span></div>
+    <div class="header-actions">
+      <button class="icon-button" id="music" aria-label="播放或暂停音乐" title="音乐 · M">
+        <svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 7l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/></svg>
+      </button>
+      <button class="icon-button" id="fullscreen" aria-label="全屏" title="全屏 · F">
+        <svg viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="interface">
+    <section class="story">
+      <p class="eyebrow"><span></span> <b id="recipient-line">THE SEASON OF WONDER</b></p>
+      <h1>Merry<br><em>Christmas</em></h1>
+      <p class="story-cn">这棵树,只为你亮。</p>
+      <p class="story-copy">拖动它转一转,找一找藏在树上的那几份心意。</p>
+    </section>
+
+    <aside class="gesture-panel" id="gesture-panel">
+      <div class="panel-heading"><span class="tiny-star">✧</span><span>让魔法发生</span><span id="camera-dot" class="status-dot"></span></div>
+      <p class="panel-copy" id="camera-description">伸出手,与星光相遇。</p>
+      <div class="camera-preview" id="camera-preview" hidden>
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="hand-overlay" width="320" height="240"></canvas>
+        <span id="gesture-status">等待你的手掌</span>
+      </div>
+      <button class="camera-button" id="camera-toggle">
+        <svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="3"/><path d="m15 10 6-3v10l-6-3"/></svg>
+        <span id="camera-toggle-label">开启摄像头手势</span><span class="arrow">↗</span>
+      </button>
+      <div class="gesture-guide">
+        <span><b>↔</b> 手掌在画面中下方左右移动 · 旋转圣诞树</span>
+        <span><b>✊</b> 握拳 · 星云聚合成树</span>
+        <span><b>✧</b> 握拳后迅速张开并前推 · 星云散开</span>
+        <span><b>🤙</b> 比 6 · 寻找礼物</span>
+        <span><b>⌁</b> 拇指食指捏合 · 拆开靠近的礼物</span>
+        <span><b>♡</b> 手掌张开向前推 · 收起礼物</span>
+        <span><b>☝</b> 只伸食指朝上约半秒 · 点灯仪式</span>
+        <span><b>❄</b> 在画面上方抖动手掌 · 漫天飘雪</span>
+        <span><b>✌</b> 比耶 · 暂停 / 继续音乐</span>
+      </div>
+      <p class="privacy-note"><span>◈</span> 画面只在你的设备里处理,不会上传</p>
+    </aside>
+  </main>
+
+  <div class="effect-dock interface" aria-label="节日魔法">
+    <button id="lighting-button" title="点灯 · L">✧ <span>点灯仪式</span></button>
+    <button id="snow-button" title="飘雪 · S" aria-pressed="false">❄ <span>漫天飘雪</span></button>
+    <button id="photo-button" title="把照片挂到树上">🖼 <span>添加照片</span></button>
+    <button id="hide-ui" title="沉浸模式 · H" aria-pressed="false">⛶ <span>沉浸模式</span></button>
+    <input id="photo-input" type="file" accept="image/*" multiple hidden>
+  </div>
+
+  <nav class="mode-dock interface" aria-label="场景模式">
+    <button data-mode="tree" class="active"><span>♧</span> 星愿圣诞树</button>
+    <button data-mode="nebula"><span>✧</span> 星云漫游</button>
+    <button data-mode="gifts"><span>◇</span> 寻找礼物 <small id="gift-left">10</small></button>
+  </nav>
+
+  <div class="feedback interface">
+    <div id="ceremony-progress" class="ceremony-progress" hidden><span>点灯中…</span><div><i></i></div></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <footer class="footer interface"><span>拖动旋转 <i>·</i> 滚轮 / 双指缩放 <i>·</i> 点击礼物与照片</span></footer>
+
+  <button id="show-ui" class="show-ui" hidden>退出沉浸 · H</button>
+  <button id="mobile-gesture-toggle" class="mobile-gesture-toggle interface" aria-expanded="false" aria-controls="gesture-panel">✋ 摄像头手势</button>
+
+  <div id="hand-cursor" hidden><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20"/><circle cx="24" cy="24" r="3"/></svg><span>捏合拆开</span></div>
+  <div id="gift-tooltip" hidden></div>
+
+  <dialog id="gift-dialog" aria-labelledby="gift-title">
+    <div class="gift-card">
+      <button class="close-button" id="gift-close" aria-label="关闭">×</button>
+      <p class="eyebrow">A LITTLE SOMETHING FOR YOU</p>
+      <div class="gift-visual" id="gift-visual"></div>
+      <p class="gift-counter" id="gift-counter"></p>
+      <h2 id="gift-title"></h2>
+      <p id="gift-message"></p>
+      <p id="gift-signature"></p>
+      <div class="gift-actions">
+        <button id="another-gift">再拆一份 <span>↗</span></button>
+        <button id="keep-gift">把心意收好 ♡</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="photo-dialog" aria-label="照片">
+    <div class="photo-card">
+      <button class="close-button" id="photo-close" aria-label="关闭">×</button>
+      <img id="photo-big" alt="">
+      <p id="photo-caption"></p>
+      <button id="photo-remove" class="photo-remove" hidden>从树上取下这张</button>
+    </div>
+  </dialog>
+
+  <dialog id="error-dialog"><div class="error-content"><h2>这片星光需要 WebGL 2</h2><p>请用最新版 Safari、Chrome 或 Edge 打开,或在浏览器设置里开启硬件加速后重试。</p></div></dialog>
+
+  <div id="loading"><span class="loading-star">✧</span><p>正在点亮你的圣诞星空</p><small>Gathering a little stardust…</small></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
