@@ -1,0 +1,50 @@
+/* 加载进度条:注入在 #loading 遮罩内,配合 js/loading-progress.js 使用 */
+#loading .lp {
+  margin-top: 20px;
+  width: min(300px, 62vw);
+  display: grid;
+  gap: 9px;
+  justify-items: center;
+}
+#loading .lp-bar {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(232, 201, 135, 0.15);
+  box-shadow: 0 0 14px rgba(232, 201, 135, 0.1);
+}
+#loading .lp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(232, 201, 135, 0.5), #e8c987 55%, #fff6dc);
+  box-shadow: 0 0 12px rgba(232, 201, 135, 0.6);
+}
+#loading .lp-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 32%, rgba(255, 255, 255, 0.45) 50%, transparent 68%);
+  transform: translateX(-100%);
+  animation: lp-sheen 1.9s ease-in-out infinite;
+}
+#loading .lp-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  width: 100%;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted, #8fa1ab);
+}
+#loading .lp-pct {
+  color: var(--gold, #e8c987);
+  font-variant-numeric: tabular-nums;
+}
+@keyframes lp-sheen { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) {
+  #loading .lp-fill::after { animation: none; }
+}
