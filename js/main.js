@@ -215,13 +215,10 @@ const loadImage = async (url) => { for (let k = 0; ; k++) { try { return await l
 /** 汇总所有照片:仓库里预置的 + 访客在本机上传的 */
 async function gatherPhotos() {
   const out = [];
-  const presets = await Promise.allSettled((config.photos || []).map(async (p) => (
-    { ...makePolaroid(await loadImage(p.src), p.caption || ''), src: p.src, caption: p.caption || '', userId: null }
-  )));
-  presets.forEach((r, i) => {
-    if (r.status === 'fulfilled') out.push(r.value);
-    else console.warn('照片加载失败:', config.photos[i].src);
-  });
+  for (const p of config.photos || []) {
+    try { out.push({ ...makePolaroid(await loadImage(p.src), p.caption || ''), src: p.src, caption: p.caption || '', userId: null }); }
+    catch { console.warn('照片加载失败:', p.src); }
+  }
   for (const u of await listPhotos()) {
     try {
       const bmp = await createImageBitmap(u.blob);
@@ -330,9 +327,6 @@ async function buildItems() {
   layoutNebula();
   updateGiftCount();
 }
-/** buildItems 串行化:启动时的首次构建还没完成就上传照片时不会并发执行 */
-let building = Promise.resolve();
-const rebuildItems = () => (building = building.catch(() => {}).then(buildItems));
 
 function updateGiftCount() {
   const left = config.gifts.length - giftsOpened.size;
@@ -551,7 +545,7 @@ $('photo-input').addEventListener('change', async (e) => {
   if (!files.length) return;
   toast('正在把照片挂上树…');
   const n = await addPhotos(files);
-  await rebuildItems();
+  await buildItems();
   setMode('tree', true);
   toast(n ? `已挂上 ${n} 张照片 · 只保存在这台设备里` : '没有可用的图片');
 });
@@ -855,7 +849,7 @@ function frame() {
 
 // ───────────────────────── 启动 ─────────────────────────
 if (config.recipient) $('recipient-line').textContent = `FOR ${config.recipient}`;
-requestAnimationFrame(frame); // 先让星光亮起;照片与礼物并行加载,挂上后再汇入,不阻塞首帧
-rebuildItems().catch((e) => console.warn('礼物与照片加载失败', e));
+await buildItems();
+requestAnimationFrame(frame);
 
 window.xmas = { camera, setMode, setTheme: (k) => applyTheme(k, true), openRandomGift, lightCeremony, engine, get mode() { return mode; }, get items() { return items; }, get yaw() { return yaw; }, set yaw(v) { yaw = v; }, handleGesture };
